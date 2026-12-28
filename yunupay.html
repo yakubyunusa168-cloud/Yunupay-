@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050d1d">
+<title>YunuPay</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#050d1d;color:#fff}
+body.light{background:#eef2f7;color:#14213d}
+body.light .card,body.light .tile,body.light .sidebar{background:#fff;color:#14213d}
+body.light input,body.light select,body.light .box,body.light .tx{background:#f4f7fb;color:#14213d}
+button{cursor:pointer}
+.btn{border:0;padding:14px;border-radius:12px;font-weight:bold;width:100%}
+.yellow{background:#ffcc33;color:#111}
+.darkBtn{background:#16263f;color:#fff;border:1px solid #2a3f63}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #22365a;background:#0d1930;color:#fff}
+.small{color:#8a9ab8;font-size:12px}
+.box{background:#0d1930;border-radius:12px;padding:14px;line-height:1.7;white-space:pre-wrap}
+.card{background:#16263f;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.tx{background:#0d1930;border-radius:12px;padding:14px;display:flex;justify-content:space-between;margin-bottom:10px}
+.mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#00e676,#007bff);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;position:relative}
+.mark i{position:absolute;top:1px;right:5px;color:#ffe600;font-size:13px;font-style:normal}
+.yunu-name{font-size:24px;font-weight:900}
+.yunu-name span{color:#ffe600}
+.centerPage{min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px}
+.centerCard{width:100%;max-width:980px;display:grid;grid-template-columns:1.1fr .9fr;background:#0a1730;border-radius:24px;overflow:hidden}
+.centerLeft{padding:44px;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.8)),url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200') center/cover;color:#fff}
+.centerRight{padding:34px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.pinDots{display:flex;gap:14px;justify-content:center}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid #8a9ab8}
+.dot.fill{background:#ffcc33}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:auto;width:100%}
+.key{background:#16263f;border:0;color:#fff;padding:16px;border-radius:14px;font-size:20px;font-weight:bold}
+#app{display:none}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:#0a1730;padding:24px 18px;position:sticky;top:0;height:100vh}
+.sideBtn{width:100%;display:flex;gap:12px;background:transparent;border:0;color:#cbd6e6;padding:13px;border-radius:12px;text-align:left;margin-bottom:6px}
+.sideBtn.active{background:#ffcc33;color:#111;font-weight:bold}
+.main{padding:24px 28px 90px}
+.section{display:none;flex-direction:column;gap:20px}
+.section.active{display:flex}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{background:#16263f;border:0;color:#dbe6f5;border-radius:18px;padding:24px 8px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:110px;justify-content:center}
+.tile .ico{font-size:30px;color:#ffcc33}
+.balanceCard{background:linear-gradient(135deg,#102a47,#123a6b);border-radius:20px;padding:26px;color:#fff}
+.bal{font-size:42px;font-weight:800;margin:12px 0}
+.pill{background:#1a3a5c;border:0;color:#fff;padding:11px 16px;border-radius:20px}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#ffcc33;color:#111;font-weight:bold;padding:14px 22px;border-radius:24px;display:none;z-index:400;text-align:center}
+#pinModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:300;align-items:center;justify-content:center;padding:20px}
+.bottomNav{display:none}
+.err{color:#ff8a80;text-align:center;min-height:18px}
+@media(max-width:1024px){
+  .layout{grid-template-columns:86px 1fr}
+  .sideBtn span{display:none}
+  .grid4{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:16px 16px 92px}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .grid2,.centerCard{grid-template-columns:1fr}
+  .centerLeft{min-height:260px}
+  .bottomNav{display:flex;position:fixed;left:0;right:0;bottom:0;height:72px;background:#101f3a;z-index:50}
+  .bottomNav button{flex:1;background:transparent;border:0;color:#8a9ab8;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .bottomNav button.active{color:#ffcc33;font-weight:bold}
+}
+@media print{
+  .sidebar,.bottomNav,button{display:none!important}
+  .section{display:none!important}
+  #history{display:flex!important}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" class="centerPage" style="display:flex">
+  <div style="text-align:center">
+    <div class="mark" style="width:130px;height:130px;font-size:76px;margin:auto">Y<i>↗</i></div>
+    <div class="yunu-name" style="font-size:52px">Yunu<span>Pay</span></div>
+    <p>Banking Made Easy</p>
+  </div>
+</div>
+
+<div id="authPage" class="centerPage">
+  <div class="centerCard">
+    <div class="centerLeft">
+      <div class="mark" style="width:84px;height:84px;font-size:48px">Y<i>↗</i></div>
+      <h1 style="font-size:52px">Banking<br>Made Easy</h1>
+      <p>OTP + Transfer PIN + All Services</p>
+    </div>
+    <div class="centerRight">
+
+      <div id="loginBox" style="display:flex;flex-direction:column;gap:14px">
+        <div class="head">
+          <h2>Login 🦁</h2>
+          <button class="pill" onclick="toggleTheme()">🌙 Theme</button>
+        </div>
+        <p class="small">No demo account. Create your account first.</p>
+        <input id="loginPhone" placeholder="Phone number" maxlength="11" inputmode="numeric">
+        <div class="pinDots">
+          <div class="dot" id="d0"></div><div class="dot" id="d1"></div>
+          <div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+        </div>
+        <div class="keypad">
+          <button class="key" onclick="pinKey('1')">1</button>
+          <button class="key" onclick="pinKey('2')">2</button>
+          <button class="key" onclick="pinKey('3')">3</button>
+          <button class="key" onclick="pinKey('4')">4</button>
+          <button class="key" onclick="pinKey('5')">5</button>
+          <button class="key" onclick="pinKey('6')">6</button>
+          <button class="key" onclick="pinKey('7')">7</button>
+          <button class="key" onclick="pinKey('8')">8</button>
+          <button class="key" onclick="pinKey('9')">9</button>
+          <button class="key" onclick="toast('Use PIN')">👆</button>
+          <button class="key" onclick="pinKey('0')">0</button>
+          <button class="key" onclick="pinDel()">⌫</button>
+        </div>
+        <button class="btn yellow" onclick="doLogin()">Login</button>
+        <button class="btn darkBtn" onclick="showOpen()">Open Account</button>
+      </div>
+
+      <div id="openBox" style="display:none;flex-direction:column;gap:12px">
+        <h2>Open Account</h2>
+
+        <div id="step1" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid2">
+            <input id="firstName" placeholder="First Name">
+            <input id="lastName" placeholder="Last Name">
+          </div>
+          <input id="regPhone" maxlength="11" placeholder="Phone" inputmode="numeric">
+          <select id="regRole">
+            <option value="user">User</option>
+            <option value="agent">Agent</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button class="btn yellow" onclick="step2()">Continue</button>
+        </div>
+
+        <div id="step2" style="display:none;flex-direction:column;gap:12px">
+          <input id="regNIN" maxlength="11" placeholder="NIN (11 digits)" inputmode="numeric">
+          <button class="btn darkBtn" onclick="sendRegOTP()">📩 Send OTP</button>
+          <input id="regOTP" maxlength="6" placeholder="OTP" inputmode="numeric" oninput="checkRegOTP()">
+          <p class="small" id="regOtpStatus"></p>
+          <button class="btn yellow" onclick="step3()">Verify OTP</button>
+        </div>
+
+        <div id="step3" style="display:none;flex-direction:column;gap:12px">
+          <input id="regPIN" type="password" maxlength="4" placeholder="Login PIN" inputmode="numeric">
+          <input id="regTransferPIN" type="password" maxlength="4" placeholder="Transfer PIN" inputmode="numeric">
+          <input id="regPIN2" type="password" maxlength="4" placeholder="Confirm Login PIN" inputmode="numeric">
+          <label><input type="checkbox" id="agree" style="width:auto"> Agree Privacy & Terms</label>
+          <button class="btn yellow" onclick="finishOpen()">Create Account</button>
+        </div>
+
+        <div id="stepDone" style="display:none;flex-direction:column;gap:12px">
+          <div class="box" id="doneBox"></div>
+          <button class="btn yellow" onclick="enter()">Enter App</button>
+        </div>
+
+        <p class="err" id="err"></p>
+        <button class="btn darkBtn" onclick="showLogin()">← Login</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="app"><div class="layout">
+  <aside class="sidebar">
+    <div class="yunu-name">Yunu<span>Pay</span></div><br>
+    <button class="sideBtn active" data-s="home" onclick="nav('home')">🏠 <span>Home</span></button>
+    <button class="sideBtn" data-s="transferPage" onclick="nav('transferPage')">↗ <span>Transfer 🔐</span></button>
+    <button class="sideBtn" data-s="services" onclick="nav('services')">▦ <span>Services</span></button>
+    <button class="sideBtn" data-s="history" onclick="nav('history')">📄 <span>Statement</span></button>
+    <button class="sideBtn" data-s="settingsPage" onclick="nav('settingsPage')">⚙️ <span>Settings</span></button>
+    <button class="sideBtn" onclick="logout()">➜ <span>Logout</span></button>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <b id="topName"></b>
+      <div>
+        <button class="pill" onclick="toggleTheme()">🌙</button>
+        <button class="pill" onclick="printStatement()">🖨️ PDF</button>
+      </div>
+    </div><br>
+
+    <div id="home" class="section active">
+      <div class="balanceCard">
+        <div class="small" id="acctInfo"></div>
+        <div class="bal" id="bal">₦0.00</div>
+        <div class="pills">
+          <button class="pill" onclick="addMoney()" style="background:#ffcc33;color:#111;font-weight:bold">＋ Fund Account</button>
+          <button class="pill" onclick="nav('transferPage')">Transfer 🔐</button>
+          <button class="pill" onclick="nav('services')">Bills</button>
+        </div>
+      </div>
+
+      <div class="grid4">
+        <button class="tile" onclick="nav('transferPage')"><span class="ico">↗</span>Transfer</button>
+        <button class="tile" onclick="servicePay('Airtime')"><span class="ico">📞</span>Airtime</button>
+        <button class="tile" onclick="servicePay('Data')"><span class="ico">📱</span>Data</button>
+        <button class="tile" onclick="servicePay('Electricity')"><span class="ico">⚡</span>Electricity</button>
+        <button class="tile" onclick="servicePay('Cable TV')"><span class="ico">📺</span>Cable</button>
+        <button class="tile" onclick="servicePay('Exam Pin')"><span class="ico">📚</span>Exam Pin</button>
+        <button class="tile" onclick="savings()"><span class="ico">🎯</span>Savings</button>
+        <button class="tile" onclick="loan()"><span class="ico">🌾</span>Farm Loan</button>
+      </div>
+
+      <div class="card"><b>Recent Transactions</b><div id="recent"></div></div>
+    </div>
+
+    <div id="transferPage" class="section">
+      <h2>Transfer 🔐</h2>
+      <div class="card">
+        <div class="box" id="payFrom"></div><b id="payBal"></b>
+        <input id="transferAcct" placeholder="Receiver Account Number" inputmode="numeric" oninput="lookupReceiver()">
+        <p class="small" id="receiverName"></p>
+        <input id="transferAmt" type="number" placeholder="Amount">
+        <button class="btn darkBtn" onclick="sendTransferOTP()">📩 Send OTP</button>
+        <input id="transferOTP" maxlength="6" placeholder="OTP" inputmode="numeric" oninput="checkTransferOTP()">
+        <p class="small" id="transferOtpStatus">OTP → Transfer PIN</p>
+        <button class="btn yellow" onclick="doTransfer()">Continue → Enter PIN</button>
+        <p id="transferMsg"></p>
+      </div>
+    </div>
+
+    <div id="services" class="section">
+      <h2>All Services</h2>
+      <div class="grid4">
+        <button class="tile" onclick="servicePay('Airtime')"><span class="ico">📞</span>Airtime</button>
+        <button class="tile" onclick="servicePay('Data')"><span class="ico">📱</span>Data</button>
+        <button class="tile" onclick="servicePay('Electricity')"><span class="ico">⚡</span>Electricity</button>
+        <button class="tile" onclick="servicePay('Cable TV')"><span class="ico">📺</span>Cable</button>
+        <button class="tile" onclick="servicePay('Exam Pin')"><span class="ico">📚</span>Exam Pin</button>
+        <button class="tile" onclick="savings()"><span class="ico">🎯</span>Savings</button>
+        <button class="tile" onclick="loan()"><span class="ico">🌾</span>Loan</button>
+        <button class="tile" onclick="ajo()"><span class="ico">👥</span>Ajo</button>
+        <button class="tile" onclick="zakat()"><span class="ico">🕌</span>Zakat</button>
+        <button class="tile" onclick="servicePay('Tractor')"><span class="ico">🚜</span>Tractor</button>
+        <button class="tile" onclick="diaspora()"><span class="ico">🌍</span>Diaspora</button>
+        <button class="tile" onclick="yiva()"><span class="ico">🎤</span>YIVA</button>
+        <button class="tile" onclick="agentCashIn()"><span class="ico">📍</span>Agent Cash-In</button>
+        <button class="tile" onclick="agentCashOut()"><span class="ico">💵</span>Agent Cash-Out</button>
+        <button class="tile" onclick="adminStats()"><span class="ico">📊</span>Admin</button>
+        <button class="tile" onclick="recordBook()"><span class="ico">🏪</span>Record Book</button>
+      </div>
+    </div>
+
+    <div id="history" class="section">
+      <h2>Statement</h2>
+      <div class="card">
+        <div class="yunu-name">Yunu<span>Pay</span></div>
+        <div class="box" id="statementSummary"></div>
+        <div id="historyList"></div>
+        <button class="btn yellow" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <div id="settingsPage" class="section">
+      <h2>Settings</h2>
+      <div class="card">
+        <button class="btn darkBtn" onclick="changeTransferPin()">🔐 Change Transfer PIN</button>
+        <button class="btn darkBtn" onclick="changeLoginPin()">🔒 Change Login PIN</button>
+        <button class="btn darkBtn" onclick="toggleTheme()">🌙 Dark / Light</button>
+        <button class="btn darkBtn" onclick="adminApprove()">✅ Approve Agent (Admin)</button>
+        <button class="btn darkBtn" onclick="adminFreeze()">🚫 Freeze Account (Admin)</button>
+        <button class="btn darkBtn" onclick="adminUnfreeze()">✅ Unfreeze Account (Admin)</button>
+        <div class="box">Privacy: NDPA 2023, PIN hashed, OTP verification, audit record.
+Terms: Keep PIN secret. Check receiver before transfer.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<nav class="bottomNav">
+  <button class="active" data-s="home" onclick="nav('home')">🏠Home</button>
+  <button data-s="transferPage" onclick="nav('transferPage')">↗Transfer</button>
+  <button data-s="services" onclick="nav('services')">▦Services</button>
+  <button data-s="settingsPage" onclick="nav('settingsPage')">⚙️Settings</button>
+</nav></div>
+
+<div id="pinModal">
+  <div class="card" style="width:100%;max-width:380px;text-align:center">
+    <div style="font-size:52px">🔐</div>
+    <h2>Enter Transfer PIN</h2>
+    <p class="small" id="pinModalText"></p>
+    <div class="pinDots">
+      <div class="dot" id="tp0"></div><div class="dot" id="tp1"></div>
+      <div class="dot" id="tp2"></div><div class="dot" id="tp3"></div>
+    </div>
+    <div class="keypad">
+      <button class="key" onclick="transferPinKey('1')">1</button>
+      <button class="key" onclick="transferPinKey('2')">2</button>
+      <button class="key" onclick="transferPinKey('3')">3</button>
+      <button class="key" onclick="transferPinKey('4')">4</button>
+      <button class="key" onclick="transferPinKey('5')">5</button>
+      <button class="key" onclick="transferPinKey('6')">6</button>
+      <button class="key" onclick="transferPinKey('7')">7</button>
+      <button class="key" onclick="transferPinKey('8')">8</button>
+      <button class="key" onclick="transferPinKey('9')">9</button>
+      <button class="key" onclick="closePin()">✕</button>
+      <button class="key" onclick="transferPinKey('0')">0</button>
+      <button class="key" onclick="transferPinDel()">⌫</button>
+    </div>
+    <p class="err" id="pinError"></p>
+    <button class="btn darkBtn" onclick="closePin()">Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let users=JSON.parse(localStorage.getItem("yunupay_users")||"[]");
+let allTx=JSON.parse(localStorage.getItem("yunupay_tx")||"[]");
+let user=null,pin="",transferPin="",pending=null;
+let regOTPCode="",transferOTPCode="",regVerified=false,transferVerified=false;
+let pinAttempts=0;
+let theme=localStorage.getItem("yunupay_theme")||"dark";
+document.body.classList.toggle("light",theme==="light");
+
+function fmt(n){return Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2});}
+function toast(m){let t=document.getElementById("toast");t.innerText=m;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display="none",3200);}
+function hashPin(p){let h=0,s="YUNUPAY_"+p;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return "YP"+Math.abs(h);}
+function save(){
+  if(user){
+    let i=users.findIndex(u=>u.phone===user.phone);
+    if(i>=0)users[i]=user;
+  }
+  localStorage.setItem("yunupay_users",JSON.stringify(users));
+  localStorage.setItem("yunupay_tx",JSON.stringify(allTx));
+}
+function toggleTheme(){
+  theme=theme==="dark"?"light":"dark";
+  document.body.classList.toggle("light",theme==="light");
+  localStorage.setItem("yunupay_theme",theme);
+}
+setTimeout(()=>{splash.style.display="none";authPage.style.display="flex";},1600);
+
+function showLogin(){loginBox.style.display="flex";openBox.style.display="none";}
+function showOpen(){
+  loginBox.style.display="none";openBox.style.display="flex";
+  step1.style.display="flex";step2.style.display="none";step3.style.display="none";stepDone.style.display="none";
+  err.innerText="";
+}
+function step2(){
+  if(!firstName.value.trim()||!lastName.value.trim()||regPhone.value.length!==11)
+    return err.innerText="Enter name and 11-digit phone";
+  if(users.find(u=>u.phone===regPhone.value))
+    return err.innerText="Account already exists. Login.";
+  err.innerText="";step1.style.display="none";step2.style.display="flex";
+}
+function sendRegOTP(){
+  regOTPCode=Math.floor(100000+Math.random()*900000).toString();
+  regVerified=false;
+  regOtpStatus.innerText="OTP sent to "+regPhone.value+" : "+regOTPCode;
+  toast("OTP: "+regOTPCode);
+  setTimeout(()=>{regOTP.value=regOTPCode;checkRegOTP();},1200);
+}
+function checkRegOTP(){
+  if(regOTP.value===regOTPCode&&regOTPCode){
+    regVerified=true;regOtpStatus.innerText="✅ OTP Verified Automatically";
+    toast("✅ OTP Verified");setTimeout(step3,600);
+  }
+}
+function step3(){
+  if(regNIN.value.length!==11)return err.innerText="NIN must be 11 digits";
+  if(!regVerified)return err.innerText="Verify OTP first";
+  err.innerText="";step2.style.display="none";step3.style.display="flex";
+}
+function finishOpen(){
+  if(regPIN.value.length!==4||regPIN.value!==regPIN2.value)return err.innerText="Login PIN error";
+  if(regTransferPIN.value.length!==4)return err.innerText="Transfer PIN must be 4 digits";
+  if(!agree.checked)return err.innerText="Agree Privacy & Terms";
+
+  user={
+    firstName:firstName.value.trim(),lastName:lastName.value.trim(),
+    phone:regPhone.value,pinHash:hashPin(regPIN.value),
+    transferPinHash:hashPin(regTransferPIN.value),
+    account:"9125"+Math.floor(100000+Math.random()*900000),
+    balance:0,savings:0,loan:0,role:regRole.value,
+    agentStatus:regRole.value==="agent"?"pending":null,
+    frozen:false,createdAt:new Date().toISOString()
+  };
+  users.push(user);save();
+  step3.style.display="none";stepDone.style.display="flex";
+  doneBox.innerText=user.firstName+" "+user.lastName+"\nAccount: "+user.account+"\nBalance: ₦0.00\nFund account to start";
+  loginPhone.value=user.phone;err.innerText="";
+}
+function pinKey(n){if(pin.length<4){pin+=n;drawPin();if(pin.length===4)setTimeout(doLogin,300);}}
+function pinDel(){pin=pin.slice(0,-1);drawPin();}
+function drawPin(){for(let i=0;i<4;i++)document.getElementById("d"+i).classList.toggle("fill",i<pin.length);}
+function doLogin(){
+  let phone=loginPhone.value.trim();
+  if(phone.length!==11||pin.length!==4)return toast("Enter phone + PIN");
+  let u=users.find(x=>x.phone===phone&&x.pinHash===hashPin(pin));
+  if(!u){toast("Account not found or wrong PIN");pin="";drawPin();return;}
+  if(u.frozen){toast("Account frozen");pin="";drawPin();return;}
+  user=u;pin="";drawPin();enter();
+}
+function enter(){
+  authPage.style.display="none";app.style.display="block";
+  topName.innerText=user.firstName+" "+user.lastName+" ("+user.role+")";
+  acctInfo.innerText=user.account+" | "+user.firstName+" "+user.lastName;
+  payFrom.innerText=user.firstName+" "+user.account;
+  nav("home");upd();
+  toast("Welcome "+user.firstName);
+}
+function nav(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("active",b.dataset.s===id));
+  upd();
+}
+function myTx(){return allTx.filter(t=>t.phone===user.phone);}
+function addTx(type,amount,credit){
+  allTx.push({phone:user.phone,type,amount,credit,date:new Date().toLocaleString(),ref:"YP"+Date.now()});
+  save();
+}
+function upd(){
+  if(!user)return;
+  bal.innerText="₦"+fmt(user.balance);
+  payBal.innerText="Balance ₦"+fmt(user.balance);
+  let list=myTx().slice().reverse();
+  let html=list.length?list.map(t=>'<div class="tx"><div><b>'+t.type+'</b><div class="small">'+t.date+'</div></div><b style="color:'+(t.credit?"#00e676":"#fff")+'">'+(t.credit?"+":"-")+'₦'+fmt(t.amount)+'</b></div>').join(""):'<div class="box">No transactions yet. Fund account.</div>';
+  recent.innerHTML=html;historyList.innerHTML=html;
+  statementSummary.innerText=user.firstName+" "+user.lastName+"\n"+user.account+"\nBalance ₦"+fmt(user.balance)+"\nSavings ₦"+fmt(user.savings||0);
+  save();
+}
+function addMoney(){
+  let amount=parseFloat(prompt("Fund amount ₦"));
+  if(!amount||amount<=0)return;
+  if(!confirm("Confirm funding ₦"+fmt(amount)+"?"))return;
+  user.balance+=amount;addTx("Fund Account",amount,true);upd();
+  toast("✅ Funded ₦"+fmt(amount));
+}
+function lookupReceiver(){
+  let r=users.find(u=>u.account===transferAcct.value);
+  receiverName.innerText=r?("Receiver: "+r.firstName+" "+r.lastName):(transferAcct.value?"Receiver not found":"");
+  return r;
+}
+function sendTransferOTP(){
+  transferOTPCode=Math.floor(100000+Math.random()*900000).toString();
+  transferVerified=false;
+  transferOtpStatus.innerText="OTP sent to "+user.phone+" : "+transferOTPCode;
+  toast("OTP: "+transferOTPCode);
+  setTimeout(()=>{transferOTP.value=transferOTPCode;checkTransferOTP();},1200);
+}
+function checkTransferOTP(){
+  if(transferOTP.value===transferOTPCode&&transferOTPCode){
+    transferVerified=true;
+    transferOtpStatus.innerText="✅ OTP Verified → Enter PIN";
+    toast("✅ OTP Verified");
+    setTimeout(doTransfer,600);
+  }
+}
+function doTransfer(){
+  let amount=parseFloat(transferAmt.value);
+  let receiver=lookupReceiver();
+  if(!receiver)return toast("Receiver account not found");
+  if(receiver.phone===user.phone)return toast("Cannot transfer to yourself");
+  if(!amount||amount<=0)return toast("Enter amount");
+  let fee=amount<=5000?10:amount<=50000?25:50;
+  if(amount+fee>user.balance)return toast("Insufficient balance including fee ₦"+fee);
+  pending={type:"transfer",label:"Transfer to "+receiver.firstName,amount,fee,receiverPhone:receiver.phone};
+  showPin(amount+fee,receiver.firstName+" "+receiver.lastName);
+}
+function showPin(amount,label){
+  transferPin="";pinAttempts=0;drawTransferPin();pinError.innerText="";
+  pinModalText.innerText="₦"+fmt(amount)+" • "+label+"\nEnter Transfer PIN";
+  pinModal.style.display="flex";
+}
+function closePin(){pinModal.style.display="none";pending=null;toast("Cancelled");}
+function drawTransferPin(){for(let i=0;i<4;i++)document.getElementById("tp"+i).classList.toggle("fill",i<transferPin.length);}
+function transferPinKey(n){
+  if(transferPin.length<4){
+    transferPin+=n;drawTransferPin();
+    if(transferPin.length===4)setTimeout(verifyPin,300);
+  }
+}
+function transferPinDel(){transferPin=transferPin.slice(0,-1);drawTransferPin();}
+function verifyPin(){
+  if(hashPin(transferPin)!==user.transferPinHash){
+    pinAttempts++;transferPin="";drawTransferPin();
+    pinError.innerText="❌ Wrong PIN "+pinAttempts+" of 3";
+    if(pinAttempts>=3){pinModal.style.display="none";pending=null;toast("🚫 Blocked: 3 wrong PIN");}
+    return;
+  }
+  pinModal.style.display="none";transferPin="";drawTransferPin();
+  executePending();
+}
+function executePending(){
+  if(!pending)return;
+  let p=pending;pending=null;
+
+  if(p.type==="transfer"){
+    let receiver=users.find(u=>u.phone===p.receiverPhone);
+    if(!receiver||receiver.frozen)return toast("Receiver frozen/not found");
+    user.balance-=p.amount+p.fee;
+    receiver.balance+=p.amount;
+    addTx(p.label,p.amount+p.fee,false);
+    allTx.push({phone:receiver.phone,type:"Transfer from "+user.firstName,amount:p.amount,credit:true,date:new Date().toLocaleString(),ref:"YP"+Date.now()});
+    transferMsg.innerText="✅ Transfer Successful Fee ₦"+p.fee;
+    transferOTP.value="";transferVerified=false;
+  }
+  else if(p.type==="service"){
+    if(p.amount>user.balance)return toast("Insufficient balance");
+    user.balance-=p.amount;
+    addTx(p.label,p.amount,false);
+    if(p.label==="Electricity")alert("Electricity Token:\n"+Math.floor(100000000000+Math.random()*900000000000));
+    if(p.label==="Exam Pin")alert("Exam PIN:\nYP-"+Math.floor(100000+Math.random()*900000));
+  }
+  else if(p.type==="savings"){
+    if(p.amount>user.balance)return toast("Insufficient");
+    user.balance-=p.amount;user.savings=(user.savings||0)+p.amount;
+    addTx("Savings Goal",p.amount,false);
+  }
+  else if(p.type==="ajo"){
+    if(p.amount>user.balance)return toast("Insufficient");
+    user.balance-=p.amount;addTx("Ajo Contribution",p.amount,false);
+  }
+  save();upd();toast("✅ Successful");
+  try{speechSynthesis.speak(new SpeechSynthesisUtterance("An yi nasara"));}catch(e){}
+}
+function servicePay(name){
+  let detail=prompt(name+" - Phone / Meter / Smartcard",user.phone);
+  if(!detail)return;
+  let amount=parseFloat(prompt(name+" amount ₦"));
+  if(!amount||amount<=0)return;
+  if(amount>user.balance)return toast("Insufficient balance. Fund account.");
+  if(name==="Electricity"&&!confirm("Meter "+detail+"\nPay ₦"+fmt(amount)+"?"))return;
+  pending={type:"service",label:name+" "+detail,amount};
+  showPin(amount,name);
+}
+function savings(){
+  let amount=parseFloat(prompt("Savings amount"));
+  if(!amount)return;
+  pending={type:"savings",label:"Savings",amount};
+  showPin(amount,"Savings Goal");
+}
+function loan(){
+  let amount=parseFloat(prompt("Loan amount ₦5,000 - ₦500,000"));
+  if(!amount||amount<5000||amount>500000)return toast("Loan limit");
+  let interest=Math.round(amount*0.05);
+  if(!confirm("Loan ₦"+fmt(amount)+"\nInterest ₦"+fmt(interest)+"\nRepay ₦"+fmt(amount+interest)+"\nApply?"))return;
+  user.balance+=amount;user.loan=(user.loan||0)+amount+interest;
+  addTx("Farm Loan Approved",amount,true);upd();
+  toast("✅ Loan credited");
+}
+function ajo(){
+  let amount=parseFloat(prompt("Ajo contribution"));
+  if(!amount)return;
+  pending={type:"ajo",label:"Ajo",amount};
+  showPin(amount,"Ajo");
+}
+function zakat(){
+  let wealth=parseFloat(prompt("Total wealth"));
+  if(!wealth)return;
+  let amount=Math.round(wealth*0.025);
+  alert("Zakat 2.5% = ₦"+fmt(amount));
+  pending={type:"service",label:"Zakat",amount};
+  showPin(amount,"Zakat");
+}
+function diaspora(){
+  let code="YP-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  alert("Diaspora Receive Code:\n"+code+"\nGive sender abroad");
+}
+function recordBook(){
+  let item=prompt("Item sold");let amount=parseFloat(prompt("Amount"));
+  if(item&&amount){addTx("Record: "+item,amount,true);user.balance+=amount;upd();toast("Record saved");}
+}
+function yiva(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("YIVA Balance: ₦"+fmt(user.balance));return;}
+  let r=new SR();
+  r.onresult=e=>{
+    let text=e.results[0][0].transcript;toast(text);
+    if(text.toLowerCase().includes("balance"))alert("Balance ₦"+fmt(user.balance));
+    if(text.toLowerCase().includes("tura"))nav("transferPage");
+  };
+  r.start();
+}
+function agentCashIn(){
+  if(user.role!=="agent")return toast("Agent account required");
+  if(user.agentStatus!=="approved")return toast("Agent not approved by admin");
+  let acct=prompt("Customer account");let amount=parseFloat(prompt("Amount"));
+  let customer=users.find(u=>u.account===acct);
+  if(!customer||!amount)return toast("Customer/amount error");
+  if(amount>user.balance)return toast("Agent balance insufficient");
+  user.balance-=amount;customer.balance+=amount;
+  addTx("Agent Cash-In",amount,false);
+  allTx.push({phone:customer.phone,type:"Agent Cash-In",amount,credit:true,date:new Date().toLocaleString()});
+  save();upd();toast("✅ Cash-In successful");
+}
+function agentCashOut(){
+  if(user.role!=="agent")return toast("Agent account required");
+  if(user.agentStatus!=="approved")return toast("Agent not approved");
+  let phone=prompt("Customer phone");let amount=parseFloat(prompt("Amount"));
+  let customer=users.find(u=>u.phone===phone);
+  if(!customer||!amount)return toast("Customer/amount error");
+  let customerPin=prompt("Customer Transfer PIN");
+  if(hashPin(customerPin||"")!==customer.transferPinHash)return toast("Wrong customer PIN");
+  let fee=amount<=5000?100:200;
+  if(amount+fee>customer.balance)return toast("Customer insufficient");
+  customer.balance-=amount+fee;user.balance+=amount+Math.round(fee*0.7);
+  addTx("Agent Cash-Out",amount,true);save();upd();
+  alert("Give customer cash ₦"+fmt(amount));
+}
+function requireAdmin(){
+  if(user.role!=="admin"){toast("Admin only");return false;}
+  return true;
+}
+function adminStats(){
+  if(!requireAdmin())return;
+  alert("Users: "+users.length+
+    "\nAgents: "+users.filter(u=>u.role==="agent").length+
+    "\nPending Agents: "+users.filter(u=>u.agentStatus==="pending").length+
+    "\nFrozen: "+users.filter(u=>u.frozen).length+
+    "\nTotal Balance: ₦"+fmt(users.reduce((s,u)=>s+Number(u.balance||0),0)));
+}
+function adminApprove(){
+  if(!requireAdmin())return;
+  let phone=prompt("Agent phone to approve");
+  let agent=users.find(u=>u.phone===phone&&u.role==="agent");
+  if(!agent)return toast("Agent not found");
+  agent.agentStatus="approved";save();toast("✅ Agent approved");
+}
+function adminFreeze(){
+  if(!requireAdmin())return;
+  let phone=prompt("Phone to freeze");
+  let u=users.find(x=>x.phone===phone);
+  if(!u)return toast("User not found");
+  u.frozen=true;save();toast("🚫 Frozen");
+}
+function adminUnfreeze(){
+  if(!requireAdmin())return;
+  let phone=prompt("Phone to unfreeze");
+  let u=users.find(x=>x.phone===phone);
+  if(!u)return toast("User not found");
+  u.frozen=false;save();toast("✅ Unfrozen");
+}
+function changeTransferPin(){
+  let oldPin=prompt("Current Transfer PIN");
+  if(hashPin(oldPin||"")!==user.transferPinHash)return toast("Wrong PIN");
+  let newPin=prompt("New Transfer PIN");
+  if(!newPin||newPin.length!==4)return toast("4 digits");
+  user.transferPinHash=hashPin(newPin);save();toast("✅ Transfer PIN changed");
+}
+function changeLoginPin(){
+  let oldPin=prompt("Current Login PIN");
+  if(hashPin(oldPin||"")!==user.pinHash)return toast("Wrong PIN");
+  let newPin=prompt("New Login PIN");
+  if(!newPin||newPin.length!==4)return toast("4 digits");
+  user.pinHash=hashPin(newPin);save();toast("✅ Login PIN changed");
+}
+function printStatement(){nav("history");upd();setTimeout(()=>window.print(),400);}
+function logout(){
+  save();user=null;pin="";drawPin();
+  app.style.display="none";authPage.style.display="flex";showLogin();
+}
+</script>
+</body></html>
